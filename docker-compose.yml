@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: medusa-commerce-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: medusa-ovni
+      POSTGRES_PASSWORD: medusa.123123
+      POSTGRES_DB: medusa-medusa-ffranchesca
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: medusa-commerce-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+volumes:
+  pgdata:
+  redisdata:

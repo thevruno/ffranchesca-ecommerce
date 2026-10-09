@@ -1,0 +1,351 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+/* Paleta curada "Mauve Editorial" (Admin → Apariencia).
+   Sobrescribe las variables del preset solo bajo [data-theme="mauve"].
+   70% neutros cálidos / 20% negro-gris / 10% malva como acento. */
+html[data-theme="mauve"] {
+  --bg-base: rgb(250, 249, 247);
+  --bg-base-hover: rgb(244, 241, 238);
+  --bg-base-pressed: rgb(236, 231, 226);
+  --bg-subtle: rgb(244, 241, 238);
+  --bg-subtle-hover: rgb(236, 231, 226);
+  --bg-subtle-pressed: rgb(228, 220, 214);
+  --bg-field: rgb(250, 249, 247);
+  --bg-field-hover: rgb(244, 241, 238);
+  --bg-component: rgb(250, 249, 247);
+  --bg-component-hover: rgb(244, 241, 238);
+  --bg-component-pressed: rgb(236, 231, 226);
+  --bg-highlight: rgb(245, 237, 244);
+  --bg-highlight-hover: rgb(239, 226, 238);
+
+  --fg-base: rgb(23, 21, 23);
+  --fg-subtle: rgb(92, 89, 96);
+  --fg-muted: rgb(138, 133, 142);
+  --fg-interactive: rgb(183, 136, 182);
+  --fg-interactive-hover: rgb(118, 83, 114);
+  --fg-on-color: rgb(250, 249, 247);
+  --fg-on-inverted: rgb(250, 249, 247);
+
+  --bg-interactive: rgb(183, 136, 182);
+  --bg-interactive-hover: rgb(118, 83, 114);
+  --bg-interactive-pressed: rgb(101, 72, 97);
+
+  --border-base: rgb(231, 226, 231);
+  --border-strong: rgb(216, 212, 216);
+  --border-interactive: rgb(183, 136, 182);
+
+  --button-inverted: rgb(23, 21, 23);
+  --button-inverted-hover: rgb(118, 83, 114);
+  --button-inverted-pressed: rgb(95, 71, 92);
+
+  --tag-purple-bg: rgb(243, 233, 242);
+  --tag-purple-bg-hover: rgb(235, 220, 234);
+  --tag-purple-text: rgb(118, 83, 114);
+  --tag-purple-border: rgb(227, 207, 226);
+  --tag-purple-icon: rgb(183, 136, 182);
+
+  --elevation-card-rest: 0px 0px 0px 1px rgba(216, 212, 216, 0.7),
+    0px 1px 2px -1px rgba(23, 21, 23, 0.04);
+  --elevation-card-hover: 0px 0px 0px 1px rgba(216, 212, 216, 0.9),
+    0px 2px 8px 0px rgba(23, 21, 23, 0.06);
+  --elevation-flyout: 0px 0px 0px 1px rgba(216, 212, 216, 0.7),
+    0px 8px 16px 0px rgba(23, 21, 23, 0.06);
+}
+
+/* Paleta curada "Lavender Soft". */
+html[data-theme="lavender"] {
+  --bg-base: rgb(255, 255, 255);
+  --bg-base-hover: rgb(245, 243, 246);
+  --bg-base-pressed: rgb(236, 233, 239);
+  --bg-subtle: rgb(245, 243, 246);
+  --bg-subtle-hover: rgb(236, 233, 239);
+  --bg-subtle-pressed: rgb(224, 220, 228);
+  --bg-field: rgb(255, 255, 255);
+  --bg-field-hover: rgb(245, 243, 246);
+  --bg-component: rgb(255, 255, 255);
+  --bg-component-hover: rgb(245, 243, 246);
+  --bg-component-pressed: rgb(236, 233, 239);
+  --bg-highlight: rgb(244, 239, 244);
+  --bg-highlight-hover: rgb(234, 223, 234);
+
+  --fg-base: rgb(32, 32, 34);
+  --fg-subtle: rgb(95, 92, 99);
+  --fg-muted: rgb(142, 138, 148);
+  --fg-interactive: rgb(184, 163, 186);
+  --fg-interactive-hover: rgb(128, 102, 129);
+  --fg-on-color: rgb(255, 255, 255);
+  --fg-on-inverted: rgb(255, 255, 255);
+
+  --bg-interactive: rgb(184, 163, 186);
+  --bg-interactive-hover: rgb(128, 102, 129);
+  --bg-interactive-pressed: rgb(110, 87, 112);
+
+  --border-base: rgb(233, 230, 235);
+  --border-strong: rgb(227, 224, 228);
+  --border-interactive: rgb(184, 163, 186);
+
+  --button-inverted: rgb(32, 32, 34);
+  --button-inverted-hover: rgb(128, 102, 129);
+  --button-inverted-pressed: rgb(110, 87, 112);
+
+  --tag-purple-bg: rgb(242, 236, 242);
+  --tag-purple-bg-hover: rgb(231, 218, 231);
+  --tag-purple-text: rgb(128, 102, 129);
+  --tag-purple-border: rgb(222, 206, 223);
+  --tag-purple-icon: rgb(184, 163, 186);
+
+  --elevation-card-rest: 0px 0px 0px 1px rgba(227, 224, 228, 0.8),
+    0px 1px 2px -1px rgba(32, 32, 34, 0.05);
+  --elevation-card-hover: 0px 0px 0px 1px rgba(227, 224, 228, 1),
+    0px 2px 8px 0px rgba(32, 32, 34, 0.07);
+  --elevation-flyout: 0px 0px 0px 1px rgba(227, 224, 228, 0.8),
+    0px 8px 16px 0px rgba(32, 32, 34, 0.07);
+}
+
+/* Paleta curada "Deep Plum". */
+html[data-theme="plum"] {
+  --bg-base: rgb(248, 246, 243);
+  --bg-base-hover: rgb(241, 237, 233);
+  --bg-base-pressed: rgb(231, 224, 217);
+  --bg-subtle: rgb(241, 237, 233);
+  --bg-subtle-hover: rgb(231, 224, 217);
+  --bg-subtle-pressed: rgb(220, 210, 201);
+  --bg-field: rgb(248, 246, 243);
+  --bg-field-hover: rgb(241, 237, 233);
+  --bg-component: rgb(248, 246, 243);
+  --bg-component-hover: rgb(241, 237, 233);
+  --bg-component-pressed: rgb(231, 224, 217);
+  --bg-highlight: rgb(240, 233, 240);
+  --bg-highlight-hover: rgb(229, 213, 229);
+
+  --fg-base: rgb(17, 17, 18);
+  --fg-subtle: rgb(85, 82, 86);
+  --fg-muted: rgb(139, 135, 140);
+  --fg-interactive: rgb(111, 85, 111);
+  --fg-interactive-hover: rgb(169, 130, 167);
+  --fg-on-color: rgb(248, 246, 243);
+  --fg-on-inverted: rgb(248, 246, 243);
+
+  --bg-interactive: rgb(111, 85, 111);
+  --bg-interactive-hover: rgb(169, 130, 167);
+  --bg-interactive-pressed: rgb(93, 71, 93);
+
+  --border-base: rgb(228, 222, 220);
+  --border-strong: rgb(210, 205, 208);
+  --border-interactive: rgb(111, 85, 111);
+
+  --button-inverted: rgb(17, 17, 18);
+  --button-inverted-hover: rgb(169, 130, 167);
+  --button-inverted-pressed: rgb(93, 71, 93);
+
+  --tag-purple-bg: rgb(239, 231, 239);
+  --tag-purple-bg-hover: rgb(226, 211, 226);
+  --tag-purple-text: rgb(111, 85, 111);
+  --tag-purple-border: rgb(213, 194, 213);
+  --tag-purple-icon: rgb(169, 130, 167);
+
+  --elevation-card-rest: 0px 0px 0px 1px rgba(210, 205, 208, 0.8),
+    0px 1px 2px -1px rgba(17, 17, 18, 0.05);
+  --elevation-card-hover: 0px 0px 0px 1px rgba(210, 205, 208, 1),
+    0px 2px 8px 0px rgba(17, 17, 18, 0.07);
+  --elevation-flyout: 0px 0px 0px 1px rgba(210, 205, 208, 0.8),
+    0px 8px 16px 0px rgba(17, 17, 18, 0.07);
+}
+
+/* Paleta curada "Rose Mauve". */
+html[data-theme="rose"] {
+  --bg-base: rgb(251, 250, 248);
+  --bg-base-hover: rgb(244, 241, 239);
+  --bg-base-pressed: rgb(233, 227, 225);
+  --bg-subtle: rgb(244, 241, 239);
+  --bg-subtle-hover: rgb(233, 227, 225);
+  --bg-subtle-pressed: rgb(222, 213, 211);
+  --bg-field: rgb(251, 250, 248);
+  --bg-field-hover: rgb(244, 241, 239);
+  --bg-component: rgb(251, 250, 248);
+  --bg-component-hover: rgb(244, 241, 239);
+  --bg-component-pressed: rgb(233, 227, 225);
+  --bg-highlight: rgb(246, 236, 239);
+  --bg-highlight-hover: rgb(239, 220, 226);
+
+  --fg-base: rgb(26, 24, 26);
+  --fg-subtle: rgb(93, 89, 92);
+  --fg-muted: rgb(141, 136, 140);
+  --fg-interactive: rgb(185, 142, 159);
+  --fg-interactive-hover: rgb(118, 82, 95);
+  --fg-on-color: rgb(251, 250, 248);
+  --fg-on-inverted: rgb(251, 250, 248);
+
+  --bg-interactive: rgb(185, 142, 159);
+  --bg-interactive-hover: rgb(118, 82, 95);
+  --bg-interactive-pressed: rgb(101, 70, 82);
+
+  --border-base: rgb(232, 227, 227);
+  --border-strong: rgb(222, 217, 217);
+  --border-interactive: rgb(185, 142, 159);
+
+  --button-inverted: rgb(26, 24, 26);
+  --button-inverted-hover: rgb(118, 82, 95);
+  --button-inverted-pressed: rgb(101, 70, 82);
+
+  --tag-purple-bg: rgb(245, 235, 239);
+  --tag-purple-bg-hover: rgb(233, 213, 221);
+  --tag-purple-text: rgb(118, 82, 95);
+  --tag-purple-border: rgb(224, 203, 212);
+  --tag-purple-icon: rgb(185, 142, 159);
+
+  --elevation-card-rest: 0px 0px 0px 1px rgba(222, 217, 217, 0.8),
+    0px 1px 2px -1px rgba(26, 24, 26, 0.05);
+  --elevation-card-hover: 0px 0px 0px 1px rgba(222, 217, 217, 1),
+    0px 2px 8px 0px rgba(26, 24, 26, 0.07);
+  --elevation-flyout: 0px 0px 0px 1px rgba(222, 217, 217, 0.8),
+    0px 8px 16px 0px rgba(26, 24, 26, 0.07);
+}
+
+/* Relleno progresivo de botones en estado de carga (sigue la paleta activa). */
+@keyframes btn-fill {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.btn-loading-fill {
+  animation: btn-fill 1.5s ease-out forwards;
+}
+
+/* Pop del feedback "¡Copiado!" */
+@keyframes copy-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.copy-pop {
+  animation: copy-pop 0.25s ease-out;
+}
+
+/* Serif editorial (Cormorant Garamond) para títulos. Solo se nota
+   cuando el layout carga la fuente vía next/font. */
+.font-editorial {
+  font-family: var(--font-editorial), Georgia, Didot, "Times New Roman", serif;
+  letter-spacing: 0.01em;
+}
+
+@layer utilities {
+  /* Chrome, Safari and Opera */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  input:focus ~ label,
+  input:not(:placeholder-shown) ~ label {
+    @apply -translate-y-2 text-xsmall-regular;
+  }
+
+  input:focus ~ label {
+    @apply left-0;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    border: 1px solid #212121;
+    -webkit-text-fill-color: #212121;
+    -webkit-box-shadow: 0 0 0px 1000px #fff inset;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+}
+
+@layer components {
+  .content-container {
+    @apply max-w-[1440px] w-full mx-auto px-6;
+  }
+
+  .contrast-btn {
+    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
+  }
+
+  .text-xsmall-regular {
+    @apply text-[10px] leading-4 font-normal;
+  }
+
+  .text-small-regular {
+    @apply text-xs leading-5 font-normal;
+  }
+
+  .text-small-semi {
+    @apply text-xs leading-5 font-semibold;
+  }
+
+  .text-base-regular {
+    @apply text-sm leading-6 font-normal;
+  }
+
+  .text-base-semi {
+    @apply text-sm leading-6 font-semibold;
+  }
+
+  .text-large-regular {
+    @apply text-base leading-6 font-normal;
+  }
+
+  .text-large-semi {
+    @apply text-base leading-6 font-semibold;
+  }
+
+  .text-xl-regular {
+    @apply text-2xl leading-[36px] font-normal;
+  }
+
+  .text-xl-semi {
+    @apply text-2xl leading-[36px] font-semibold;
+  }
+
+  .text-2xl-regular {
+    @apply text-[30px] leading-[48px] font-normal;
+  }
+
+  .text-2xl-semi {
+    @apply text-[30px] leading-[48px] font-semibold;
+  }
+
+  .text-3xl-regular {
+    @apply text-[32px] leading-[44px] font-normal;
+  }
+
+  .text-3xl-semi {
+    @apply text-[32px] leading-[44px] font-semibold;
+  }
+}

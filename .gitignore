@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Local env files (never commit secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+**/.env
+**/.env.local
+
+# Build output
+**/.next/
+**/out/
+**/build
+**/dist
+.medusa/
+.turbo/
+
+# Runtime uploads (recreated locally / served from R2 in cloud)
+**/static/
+
+# Session/agent logs (internal, may contain paths)
+session-*.md
+
+# OS / editor
+.DS_Store
+**/.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Misc
+*.pem
+npm-debug.log*
+medusa-db.sql
