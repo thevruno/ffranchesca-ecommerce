@@ -32,7 +32,7 @@ node -p "require('./package.json').packageManager ?? 'unset'"
 
 ## Commands
 
-Run from the monorepo root (`medusa-ffranchesca/`) unless noted.
+Run from the monorepo root (repo root, where `pnpm-workspace.yaml` lives) unless noted.
 
 ### Development
 
