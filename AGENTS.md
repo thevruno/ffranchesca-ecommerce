@@ -202,6 +202,11 @@ Order confirmed → /ar/order/{id}/confirmed
 
 ## Troubleshooting
 
+### "Could not find index.html in the admin build directory" on `medusa start`
+- Flujo oficial obligatorio: `medusa build` genera app standalone en `.medusa/server`; el start debe correr **dentro** de ese dir (con sus propias deps instaladas). Desde `apps/backend` el Admin vive en `.medusa/server/public/admin`, pero `start` lo busca relativo al cwd.
+- Render: Build `pnpm install --frozen-lockfile && pnpm run build && cd .medusa/server && pnpm install --prefer-offline` · Start `cd .medusa/server && pnpm run start`.
+- Local funciona con `develop` porque sirve el Admin desde `.medusa/client` (otro circuito); este error solo aparece en build+start. Verificado 2026-10.
+
 ### "payment session not found" or payment fails
 - Check `MERCADOPAGO_ACCESS_TOKEN` is set and valid
 - Ensure the MercadoPago provider is registered in `medusa-config.ts`
