@@ -10,6 +10,30 @@ const regionMapCache = {
   regionMapUpdated: Date.now(),
 }
 
+// El backend (Render Free) puede estar dormido y tardar 60-180s en despertar,
+// pero el Edge corta el middleware a los ~25-30s (504 MIDDLEWARE_INVOCATION_TIMEOUT).
+// Por eso el fetch lleva timeout corto y fallback: la tienda es mono-región (`ar`),
+// así que ante cualquier fallo redirigimos a la región por defecto en vez de explotar.
+const REGION_FETCH_TIMEOUT_MS = 4000
+// Cooldown para no colgar cada navegación cuando el back está caído/dormido.
+// El Edge es efímero: esto solo ayuda a instancias tibias, pero evita el peor caso.
+let fallbackMap: Map<string, HttpTypes.StoreRegion> | null = null
+let fallbackUntil = 0
+
+function getFallbackRegionMap(): Map<string, HttpTypes.StoreRegion> {
+  const now = Date.now()
+  if (!fallbackMap || now >= fallbackUntil) {
+    fallbackMap = new Map([
+      [
+        DEFAULT_REGION,
+        { countries: [{ iso_2: DEFAULT_REGION }] } as HttpTypes.StoreRegion,
+      ],
+    ])
+    fallbackUntil = now + 60_000
+  }
+  return fallbackMap
+}
+
 async function getRegionMap(cacheId: string) {
   const { regionMap, regionMapUpdated } = regionMapCache
 
@@ -23,39 +47,49 @@ async function getRegionMap(cacheId: string) {
     !regionMap.keys().next().value ||
     regionMapUpdated < Date.now() - 3600 * 1000
   ) {
-    // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
-    const response = await fetch(`${BACKEND_URL}/store/regions`, {
-      method: "GET",
-      headers: {
-        "x-publishable-api-key": PUBLISHABLE_API_KEY!,
-      },
-      next: {
-        revalidate: 3600,
-        tags: [`regions-${cacheId}`],
-      },
-      cache: "force-cache",
-    })
-
-    if (!response.ok) {
-      throw new Error(`Backend returned ${response.status}`)
-    }
-
-    const json = await response.json()
-
-    const { regions } = json
-
-    if (!regions?.length) {
-      return new Map<string, HttpTypes.StoreRegion>()
-    }
-
-    // Create a map of country codes to regions.
-    regions.forEach((region: HttpTypes.StoreRegion) => {
-      region.countries?.forEach((c) => {
-        regionMapCache.regionMap.set(c.iso_2 ?? "", region)
+    try {
+      // Fetch regions from Medusa. We can't use the JS client here because middleware is running on Edge and the client needs a Node environment.
+      const response = await fetch(`${BACKEND_URL}/store/regions`, {
+        method: "GET",
+        headers: {
+          "x-publishable-api-key": PUBLISHABLE_API_KEY!,
+        },
+        next: {
+          revalidate: 3600,
+          tags: [`regions-${cacheId}`],
+        },
+        cache: "force-cache",
+        signal: AbortSignal.timeout(REGION_FETCH_TIMEOUT_MS),
       })
-    })
 
-    regionMapCache.regionMapUpdated = Date.now()
+      if (!response.ok) {
+        throw new Error(`Backend returned ${response.status}`)
+      }
+
+      const json = await response.json()
+
+      const { regions } = json
+
+      if (!regions?.length) {
+        return new Map<string, HttpTypes.StoreRegion>()
+      }
+
+      // Create a map of country codes to regions.
+      regions.forEach((region: HttpTypes.StoreRegion) => {
+        region.countries?.forEach((c) => {
+          regionMapCache.regionMap.set(c.iso_2 ?? "", region)
+        })
+      })
+
+      regionMapCache.regionMapUpdated = Date.now()
+    } catch {
+      // Back dormido/caído o timeout: usar caché vieja si existe,
+      // si no fallback a la región por defecto (nunca un 504 por este fetch).
+      if (regionMapCache.regionMap.keys().next().value) {
+        return regionMapCache.regionMap
+      }
+      return getFallbackRegionMap()
+    }
   }
 
   return regionMapCache.regionMap
@@ -101,6 +135,22 @@ async function getCountryCode(
  * Middleware to handle region selection and onboarding status.
  */
 export async function middleware(request: NextRequest) {
+  // Última defensa: el middleware nunca debe tirar 500/504.
+  // Ante cualquier error, redirigir a la región por defecto.
+  try {
+    return await handleMiddleware(request)
+  } catch {
+    const redirectPath =
+      request.nextUrl.pathname === "/" ? "" : request.nextUrl.pathname
+    const queryString = request.nextUrl.search || ""
+    return NextResponse.redirect(
+      `${request.nextUrl.origin}/${DEFAULT_REGION}${redirectPath}${queryString}`,
+      307
+    )
+  }
+}
+
+async function handleMiddleware(request: NextRequest) {
   if (request.nextUrl.pathname.includes(".")) {
     return NextResponse.next()
   }
@@ -138,6 +188,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|images|assets|png|svg|jpg|jpeg|gif|webp).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|manifest.json|robots.txt|sitemap.xml|opengraph-image|twitter-image|icon|images|assets|png|svg|jpg|jpeg|gif|webp).*)",
   ],
 }

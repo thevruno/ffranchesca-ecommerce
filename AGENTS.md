@@ -200,6 +200,13 @@ Step 4: Review → PaymentButton → placeOrder()
 Order confirmed → /ar/order/{id}/confirmed
 ```
 
+## Disponibilidad online ($0)
+
+- El middleware (`apps/storefront/src/middleware.ts`) tiene timeout 4s + fallback a la región por defecto: nunca tira 504 aunque el back esté dormido.
+- `.github/workflows/keep-warm.yml` (cron 10 min) mantiene despierto a Render. Requiere en GitHub → Settings → Actions: vars `KEEP_WARM_BACKEND_URL` / `KEEP_WARM_STOREFRONT_URL` (sin `/` final) + secret `KEEP_WARM_PUBLISHABLE_KEY`. Sin vars, los pasos se saltean en verde.
+- Vercel debe tener `NEXT_PUBLIC_DEFAULT_REGION=ar` (si falta, el fallback cae a `dk`).
+- Si el back se reinicia solo bajo tráfico = OOM (512MB < 1-2GB que pide Medusa) → pasar a Render Starter, no hay arreglo $0.
+
 ## Troubleshooting
 
 ### "Could not find index.html in the admin build directory" on `medusa start`
