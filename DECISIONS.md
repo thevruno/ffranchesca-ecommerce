@@ -71,6 +71,14 @@ vive acá y en los releases.
 - **Porqué:** trazabilidad gratis; cada merge a `main` sale con tag.
 - **Reversible:** n/a (proceso).
 
+## 2026-10-15 — Anti-504: middleware con fallback + keep-warm ($0)
+- **Contexto:** `504 MIDDLEWARE_INVOCATION_TIMEOUT` en Vercel en cada visita fría. Causa: el middleware (Edge) hacía `fetch` bloqueante a `/store/regions` sin timeout ni fallback, y el back en Render Free tarda 60-180s en despertar (sleep 15 min + posible OOM con 512MB).
+- **Opciones:** pagar Render Starter $7/mes (always-on + 2GB) / Nivel 0 gratis.
+- **Elegida:** Nivel 0: middleware con timeout 4s + fallback a región `ar` + `try/catch` global (nunca 500/504), matcher achicado, y GitHub Action `keep-warm.yml` (cron 10 min a back + front, por vars `KEEP_WARM_*`).
+- **Porqué:** tienda mono-región: el fetch de regiones es decorativo. El 504 desaparece aunque el back duerma; el keep-warm reduce los fríos.
+- **Reversible:** sí (revert de `middleware.ts` + borrar el workflow).
+- **Límite honesto:** si el back se reinicia solo bajo tráfico, es OOM de 512MB y no tiene arreglo $0 → señal para pasar a Starter.
+
 ## 2026-10-13 — Clon-por-tienda + sin staging en free
 - **Contexto:** vender la tienda a otros + probar cambios grandes sin romper prod, cuidando el $0.
 - **Opciones:** clon-por-tienda vs multi-tenant; staging suspendido vs ventanas de mantenimiento en prod.
