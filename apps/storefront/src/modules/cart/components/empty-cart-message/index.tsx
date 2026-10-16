@@ -16,7 +16,7 @@ const EmptyCartMessage = () => {
         the link below to start browsing our products.
       </Text>
       <div>
-        <InteractiveLink href="/store">Explorar productos</InteractiveLink>
+        <InteractiveLink href="/tienda">Explorar productos</InteractiveLink>
       </div>
     </div>
   )

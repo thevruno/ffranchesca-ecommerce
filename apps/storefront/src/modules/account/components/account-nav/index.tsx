@@ -27,9 +27,9 @@ const AccountNav = ({
   return (
     <div>
       <div className="small:hidden" data-testid="mobile-account-nav">
-        {route !== `/${countryCode}/account` ? (
+        {route !== `/${countryCode}/cuenta` ? (
           <LocalizedClientLink
-            href="/account"
+            href="/cuenta"
             className="flex items-center gap-x-2 text-small-regular py-2"
             data-testid="account-main-link"
           >
@@ -47,7 +47,7 @@ const AccountNav = ({
               <ul>
                 <li>
                   <LocalizedClientLink
-                    href="/account/profile"
+                    href="/cuenta/perfil"
                     className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
                     data-testid="profile-link"
                   >
@@ -62,7 +62,7 @@ const AccountNav = ({
                 </li>
                 <li>
                   <LocalizedClientLink
-                    href="/account/addresses"
+                    href="/cuenta/direcciones"
                     className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
                     data-testid="addresses-link"
                   >
@@ -77,7 +77,7 @@ const AccountNav = ({
                 </li>
                 <li>
                   <LocalizedClientLink
-                    href="/account/orders"
+                    href="/cuenta/pedidos"
                     className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
                     data-testid="orders-link"
                   >
@@ -116,7 +116,7 @@ const AccountNav = ({
             <ul className="flex mb-0 justify-start items-start flex-col gap-y-4">
               <li>
                 <AccountNavLink
-                  href="/account"
+                  href="/cuenta"
                   route={route!}
                   data-testid="overview-link"
                 >
@@ -125,7 +125,7 @@ const AccountNav = ({
               </li>
               <li>
                 <AccountNavLink
-                  href="/account/profile"
+                  href="/cuenta/perfil"
                   route={route!}
                   data-testid="profile-link"
                 >
@@ -134,7 +134,7 @@ const AccountNav = ({
               </li>
               <li>
                 <AccountNavLink
-                  href="/account/addresses"
+                  href="/cuenta/direcciones"
                   route={route!}
                   data-testid="addresses-link"
                 >
@@ -143,7 +143,7 @@ const AccountNav = ({
               </li>
               <li>
                 <AccountNavLink
-                  href="/account/orders"
+                  href="/cuenta/pedidos"
                   route={route!}
                   data-testid="orders-link"
                 >

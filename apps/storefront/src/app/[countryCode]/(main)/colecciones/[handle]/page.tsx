@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { getBrand } from "@lib/data/brand"
 import { getCollectionByHandle, listCollections } from "@lib/data/collections"
 import { listRegions } from "@lib/data/regions"
 import { StoreCollection, StoreRegion } from "@medusajs/types"
@@ -62,8 +63,12 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
+  const { store_name } = await getBrand().catch(() => ({
+    store_name: "FFRANCHESCA",
+  }))
+
   const metadata = {
-    title: `${collection.title} | Medusa Store`,
+    title: `${collection.title} | ${store_name}`,
     description: `${collection.title} collection`,
   } as Metadata
 

@@ -50,7 +50,7 @@ const VerifyAccount = () => {
           <p className="text-base-regular text-ui-fg-base">
             Your email is verified. You can now sign in to your account.
           </p>
-          <LocalizedClientLink href="/account">
+          <LocalizedClientLink href="/cuenta">
             <Button variant="primary">Ir a iniciar sesión</Button>
           </LocalizedClientLink>
         </>
@@ -62,7 +62,7 @@ const VerifyAccount = () => {
             This verification link is invalid or has expired. Sign in to receive
             a new verification email.
           </p>
-          <LocalizedClientLink href="/account">
+          <LocalizedClientLink href="/cuenta">
             <Button variant="secondary">Ir a iniciar sesión</Button>
           </LocalizedClientLink>
         </>

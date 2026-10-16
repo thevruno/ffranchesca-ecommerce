@@ -2,9 +2,12 @@
 
 import { addToCart } from "@lib/data/cart"
 import { useIntersection } from "@lib/hooks/use-in-view"
+import { getProductPrice } from "@lib/util/get-product-price"
+import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import Divider from "@modules/common/components/divider"
+import AddToCartLabel from "@modules/products/components/product-actions/add-to-cart-label"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import { isEqual } from "lodash"
 import { useParams, usePathname, useSearchParams } from "next/navigation"
@@ -149,6 +152,25 @@ export default function ProductActions({
     setQuantity((q) => Math.min(Math.max(q, 1), maxQuantity))
   }, [maxQuantity])
 
+  // total a pagar por la cantidad elegida (solo se muestra si cantidad > 1)
+  const cartTotal = useMemo(() => {
+    if (quantity <= 1) {
+      return null
+    }
+    const price = getProductPrice({
+      product,
+      variantId: selectedVariant?.id,
+    })
+    const unit = price.variantPrice || price.cheapestPrice
+    if (!unit) {
+      return null
+    }
+    return convertToLocale({
+      amount: unit.calculated_price_number * quantity,
+      currency_code: unit.currency_code,
+    })
+  }, [product, selectedVariant?.id, quantity])
+
   // add the selected variant to the cart
   const handleAddToCart = async () => {
     if (!selectedVariant?.id) return null
@@ -233,13 +255,15 @@ export default function ProductActions({
           fillLoading
           data-testid="add-product-button"
         >
-          {!selectedVariant
-            ? "Seleccioná una variante"
-            : !inStock || !isValidVariant
-            ? "Sin stock"
-            : justAdded
-            ? "¡Agregado!"
-            : `Agregar al carrito${quantity > 1 ? ` (${quantity})` : ""}`}
+          {!selectedVariant ? (
+            "Seleccioná una variante"
+          ) : !inStock || !isValidVariant ? (
+            "Sin stock"
+          ) : justAdded ? (
+            "¡Agregado!"
+          ) : (
+            <AddToCartLabel quantity={quantity} total={cartTotal} />
+          )}
         </Button>
         <MobileActions
           product={product}

@@ -24,6 +24,8 @@
     "seed:delivery": "medusa exec src/migration-scripts/seed-delivery-options.ts",
     "seed:correo": "medusa exec src/migration-scripts/seed-correo-shipping.ts",
     "seed:email": "medusa exec src/migration-scripts/seed-email-settings.ts",
+    "seed:brand": "medusa exec src/migration-scripts/seed-brand-settings.ts",
+    "migrate:spanish-routes": "medusa exec src/migration-scripts/migrate-spanish-routes.ts",
     "seed:theme": "medusa exec src/migration-scripts/seed-theme-settings.ts",
     "seed:content": "medusa exec src/migration-scripts/seed-site-messages.ts",
     "seed:store": "medusa exec src/migration-scripts/seed-store-info.ts",

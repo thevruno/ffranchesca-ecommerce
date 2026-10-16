@@ -19,7 +19,7 @@ const Hero = ({ title, subtitle, images, imageUrl, ctaText, ctaLink }: HeroProps
   const fallbackSubtitle =
     subtitle || "Colección pensada para el día a día. Calidad, comodidad y diseño."
   const cta = ctaText || "Ver todos los productos"
-  const link = ctaLink || "/store"
+  const link = ctaLink || "/tienda"
 
   const allImages = (() => {
     if (images && images.length > 0) return images.filter(Boolean)

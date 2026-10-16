@@ -14,9 +14,9 @@ import { Locale } from "@lib/data/locales"
 
 const SideMenuItems = {
   Inicio: "/",
-  Tienda: "/store",
-  Cuenta: "/account",
-  Carrito: "/cart",
+  Tienda: "/tienda",
+  Cuenta: "/cuenta",
+  Carrito: "/carrito",
 }
 
 type SideMenuProps = {
@@ -24,6 +24,7 @@ type SideMenuProps = {
   locales: Locale[] | null
   currentLocale: string | null
   productCategories?: HttpTypes.StoreProductCategory[]
+  storeName?: string
 }
 
 const SideMenu = ({
@@ -31,6 +32,7 @@ const SideMenu = ({
   locales,
   currentLocale,
   productCategories = [],
+  storeName = "FFRANCHESCA",
 }: SideMenuProps) => {
   const countryToggleState = useToggleState()
   const languageToggleState = useToggleState()
@@ -111,7 +113,7 @@ const SideMenu = ({
                       <li className="flex flex-col items-start">
                         <div className="flex items-center gap-2">
                           <LocalizedClientLink
-                            href="/store"
+                            href="/tienda"
                             className="text-[1.65rem] leading-9 font-medium tracking-tight hover:opacity-70 transition-opacity"
                             onClick={close}
                             data-testid="productos-link"
@@ -149,7 +151,7 @@ const SideMenu = ({
                                   className="flex flex-col gap-1.5"
                                 >
                                   <LocalizedClientLink
-                                    href={`/categories/${c.handle}`}
+                                    href={`/categorias/${c.handle}`}
                                     className="text-lg leading-7 text-white/90 hover:text-white transition-colors"
                                     onClick={close}
                                     data-testid="category-link"
@@ -162,7 +164,7 @@ const SideMenu = ({
                                         {c.category_children.map((child) => (
                                           <li key={child.id}>
                                             <LocalizedClientLink
-                                              href={`/categories/${child.handle}`}
+                                              href={`/categorias/${child.handle}`}
                                               className="text-base leading-6 text-white/65 hover:text-white transition-colors"
                                               onClick={close}
                                               data-testid="category-link"
@@ -218,7 +220,7 @@ const SideMenu = ({
                         />
                       </div>
                       <Text className="flex justify-between txt-compact-small">
-                        © {new Date().getFullYear()} Medusa Store. Todos los
+                        © {new Date().getFullYear()} {storeName}. Todos los
                         derechos reservados.
                       </Text>
                     </div>

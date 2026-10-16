@@ -1,7 +1,10 @@
 # Keep-warm anti-sueño ($0, Nivel 0).
 #
 # El backend vive en Render Free y se duerme a los ~15 min sin tráfico;
-# despertarlo tarda 60-180s. Este cron le pega cada 10 min para que no duerma:
+# despertarlo tarda 60-180s (a veces más). Este cron le pega cada 5 min.
+# El ping al backend reintenta (loop) porque un solo intento falla ante
+# cold starts largos; NO usar continue-on-error/|| true: un ping fallido
+# deja el back dormido y el run verde escondería el problema.
 # - `/store/regions` toca backend + Postgres (Supabase) + Redis (Upstash).
 # - `/ar` del storefront mantiene calientes cachés del Edge de Vercel.
 #
@@ -15,20 +18,28 @@ name: keep-warm
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 jobs:
   ping:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - name: Ping backend (Render, despierta + toca DB/Redis)
         if: vars.KEEP_WARM_BACKEND_URL != ''
         run: |
-          curl -sS -o /dev/null -w "backend %{http_code}\n" --max-time 180 \
-            -H "x-publishable-api-key: ${{ secrets.KEEP_WARM_PUBLISHABLE_KEY }}" \
-            "${{ vars.KEEP_WARM_BACKEND_URL }}/store/regions"
+          for i in 1 2 3 4 5; do
+            echo "intento $i/5..."
+            if curl -sS -o /dev/null -w "backend %{http_code}\n" --max-time 120 \
+              -H "x-publishable-api-key: ${{ secrets.KEEP_WARM_PUBLISHABLE_KEY }}" \
+              "${{ vars.KEEP_WARM_BACKEND_URL }}/store/regions"; then
+              exit 0
+            fi
+            [ "$i" -lt 5 ] && sleep 60
+          done
+          echo "backend sin respuesta tras 5 intentos" >&2
+          exit 1
 
       - name: Ping storefront (Vercel)
         if: vars.KEEP_WARM_STOREFRONT_URL != ''

@@ -4,6 +4,7 @@ import {
   CreditCard,
   EnvelopeSolid,
   MapPin,
+  PhotoSolid,
 } from "@medusajs/icons"
 import {
   Button,
@@ -16,6 +17,30 @@ import {
   toast,
 } from "@medusajs/ui"
 import { useEffect, useState } from "react"
+import {
+  prepareLogo,
+  type BackgroundKind,
+  type PreparedLogo,
+} from "../../lib/image-prep"
+
+/** Altura del logo en el mock del header según preset (mock h-16 como el real). */
+const HEADER_PREVIEW_HEIGHT: Record<string, string> = {
+  small: "h-8",
+  medium: "h-10",
+  large: "h-14",
+}
+/** Altura en el mock del footer (un nivel más grande). */
+const FOOTER_PREVIEW_HEIGHT: Record<string, string> = {
+  small: "h-10",
+  medium: "h-12",
+  large: "h-16",
+}
+
+const BACKGROUND_NOTE: Record<BackgroundKind, string> = {
+  flat: "Fondo plano detectado y removido.",
+  transparent: "Ya trae transparencia: solo se recortaron márgenes.",
+  complex: "Fondo no plano: no se pudo remover. Subí un PNG con fondo transparente.",
+}
 
 type BankAccount = {
   id: string
@@ -52,6 +77,16 @@ const StorePage = () => {
     from_email: "",
     reply_to: "",
   })
+
+  const [brandForm, setBrandForm] = useState({
+    store_name: "",
+    logo_url: "",
+    logo_size: "medium",
+  })
+  const [prepping, setPrepping] = useState(false)
+  const [prepFile, setPrepFile] = useState<File | null>(null)
+  const [prepOriginal, setPrepOriginal] = useState<string | null>(null)
+  const [prepResult, setPrepResult] = useState<PreparedLogo | null>(null)
 
   const fetchBankAccounts = async () => {
     try {
@@ -94,8 +129,30 @@ const StorePage = () => {
     }
   }
 
+  const fetchBrandSettings = async () => {
+    try {
+      const res = await fetch("/admin/brand-settings", {
+        credentials: "include",
+      })
+      const data = await res.json()
+      const s = data.brand_settings || {}
+      setBrandForm({
+        store_name: s.store_name || "",
+        logo_url: s.logo_url || "",
+        logo_size: s.logo_size || "medium",
+      })
+    } catch {
+      // ignore
+    }
+  }
+
   useEffect(() => {
-    Promise.all([fetchBankAccounts(), fetchStoreInfo(), fetchEmailSettings()])
+    Promise.all([
+      fetchBankAccounts(),
+      fetchStoreInfo(),
+      fetchEmailSettings(),
+      fetchBrandSettings(),
+    ])
       .catch(() => toast.error("No se pudieron cargar los datos"))
       .finally(() => setLoading(false))
   }, [])
@@ -198,6 +255,86 @@ const StorePage = () => {
     }
   }
 
+  /** Paso 1-2: elegir archivo → procesado automático + preview. */
+  const handleLogoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const originalUrl = URL.createObjectURL(file)
+    setPrepFile(file)
+    setPrepOriginal(originalUrl)
+    setPrepResult(null)
+    setPrepping(true)
+    try {
+      const result = await prepareLogo(file)
+      setPrepResult(result)
+      if (result.background === "complex") {
+        toast.warning("Fondo no plano: se guarda el original sin procesar")
+      }
+    } catch {
+      toast.error("No se pudo procesar la imagen")
+      setPrepOriginal(null)
+    } finally {
+      setPrepping(false)
+    }
+    e.target.value = ""
+  }
+
+  /** Paso 3: subir el PNG procesado y guardar la marca. */
+  const handleBrandSave = async () => {
+    if (brandForm.store_name.trim().length < 2) {
+      toast.error("El nombre es muy corto")
+      return
+    }
+    setSaving("brand")
+    try {
+      let logoUrl = brandForm.logo_url.trim() || null
+      // Nuevo archivo elegido: procesado si se pudo, original si el fondo
+      // no es plano (con aviso previo).
+      const uploadFile =
+        prepResult && prepResult.background !== "complex"
+          ? new File([prepResult.blob], "logo.png", { type: "image/png" })
+          : prepResult?.background === "complex"
+          ? prepFile
+          : null
+      if (uploadFile) {
+        const formData = new FormData()
+        formData.append("files", uploadFile)
+        const res = await fetch("/admin/uploads", {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        })
+        const data = await res.json()
+        const url = data.files?.[0]?.url
+        if (!url) throw new Error("Sin URL en la respuesta")
+        logoUrl = url
+      }
+      const res = await fetch("/admin/brand-settings", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          store_name: brandForm.store_name.trim(),
+          logo_url: logoUrl,
+          logo_size: brandForm.logo_size,
+        }),
+      })
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        throw new Error((err as any)?.message || "Error al guardar")
+      }
+      toast.success("Marca actualizada")
+      setPrepFile(null)
+      setPrepOriginal(null)
+      setPrepResult(null)
+      await fetchBrandSettings()
+    } catch (e: any) {
+      toast.error(e?.message || "Error al guardar")
+    } finally {
+      setSaving(null)
+    }
+  }
+
   if (loading) {
     return (
       <Container className="p-0">
@@ -212,9 +349,164 @@ const StorePage = () => {
     <div className="flex flex-col gap-6 p-6">
       <Heading level="h1">Tienda</Heading>
       <Text className="text-ui-fg-subtle">
-        Datos del negocio: cuenta bancaria, punto de retiro y remitente de
-        emails. Se reflejan en el storefront al recargar, sin deploy.
+        Datos del negocio: marca, cuenta bancaria, punto de retiro y remitente
+        de emails. Se reflejan en el storefront al recargar, sin deploy.
       </Text>
+
+      {/* MARCA */}
+      <Container className="p-0">
+        <div className="flex items-center gap-2 px-6 py-4 border-b">
+          <PhotoSolid />
+          <Heading level="h2">Marca</Heading>
+          <Text className="text-ui-fg-subtle text-small">
+            (nombre y logo del header y footer)
+          </Text>
+        </div>
+        <div className="px-6 py-4 flex flex-col gap-4">
+          <div>
+            <Label>Nombre de la tienda</Label>
+            <Input
+              value={brandForm.store_name}
+              onChange={(e) =>
+                setBrandForm({ ...brandForm, store_name: e.target.value })
+              }
+              placeholder="FFRANCHESCA"
+            />
+          </div>
+          <div>
+            <Label>Tamaño del logo</Label>
+            <div className="flex gap-2 mt-2">
+              {(
+                [
+                  ["small", "Chico"],
+                  ["medium", "Medio"],
+                  ["large", "Grande"],
+                ] as const
+              ).map(([value, label]) => (
+                <Button
+                  key={value}
+                  variant={
+                    brandForm.logo_size === value ? "primary" : "secondary"
+                  }
+                  onClick={() =>
+                    setBrandForm((p) => ({ ...p, logo_size: value }))
+                  }
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <Label>Logo</Label>
+            {/* Vista previa: resultado procesado > logo actual > texto */}
+            <div className="mt-2 border rounded-md overflow-hidden">
+              <div className="h-16 flex items-center justify-center border-b bg-white">
+                {prepResult?.dataUrl || brandForm.logo_url ? (
+                  <img
+                    src={prepResult?.dataUrl || brandForm.logo_url}
+                    alt="Vista previa en header"
+                    className={`w-auto ${
+                      HEADER_PREVIEW_HEIGHT[brandForm.logo_size] || "h-10"
+                    }`}
+                  />
+                ) : (
+                  <span className="txt-compact-xlarge-plus uppercase">
+                    {brandForm.store_name || "FFRANCHESCA"}
+                  </span>
+                )}
+              </div>
+              <div className="px-4 py-3 bg-ui-bg-subtle flex items-center justify-center">
+                {prepResult?.dataUrl || brandForm.logo_url ? (
+                  <img
+                    src={prepResult?.dataUrl || brandForm.logo_url}
+                    alt="Vista previa en footer"
+                    className={`w-auto ${
+                      FOOTER_PREVIEW_HEIGHT[brandForm.logo_size] || "h-12"
+                    }`}
+                  />
+                ) : (
+                  <span className="txt-compact-xlarge-plus uppercase text-ui-fg-subtle">
+                    {brandForm.store_name || "FFRANCHESCA"}
+                  </span>
+                )}
+              </div>
+            </div>
+            {prepping && (
+              <Text className="text-xsmall mt-1">Procesando imagen…</Text>
+            )}
+            {prepResult && (
+              <Text className="text-xsmall mt-1 text-ui-fg-subtle">
+                {BACKGROUND_NOTE[prepResult.background]} Final:{" "}
+                {prepResult.width}×{prepResult.height}px.
+              </Text>
+            )}
+            {prepOriginal && prepResult && (
+              <div className="flex items-center gap-4 mt-2">
+                <div className="text-center">
+                  <img
+                    src={prepOriginal}
+                    alt="Original"
+                    className="h-10 w-auto border rounded-md"
+                  />
+                  <Text className="text-xsmall text-ui-fg-subtle">
+                    Original
+                  </Text>
+                </div>
+                <Text className="text-ui-fg-subtle">→</Text>
+                <div className="text-center">
+                  <img
+                    src={prepResult.dataUrl}
+                    alt="Procesado"
+                    className="h-10 w-auto border rounded-md bg-white"
+                  />
+                  <Text className="text-xsmall text-ui-fg-subtle">
+                    Procesado
+                  </Text>
+                </div>
+              </div>
+            )}
+            {!prepResult && !brandForm.logo_url && (
+              <Text className="text-small text-ui-fg-subtle mt-1">
+                Sin logo: se muestra el nombre en texto.
+              </Text>
+            )}
+            <div className="flex items-center gap-2 mt-2">
+              <Input
+                type="file"
+                accept="image/*"
+                onChange={handleLogoSelect}
+                disabled={prepping}
+              />
+              {(prepResult || brandForm.logo_url) && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setPrepFile(null)
+                    setPrepOriginal(null)
+                    setPrepResult(null)
+                    setBrandForm((p) => ({ ...p, logo_url: "" }))
+                  }}
+                >
+                  Quitar logo
+                </Button>
+              )}
+            </div>
+            <Text className="text-xsmall text-ui-fg-subtle mt-1">
+              Al elegir un archivo se le quita el fondo (si es plano) y se
+              recortan los márgenes. Revisá la vista previa y guardá.
+            </Text>
+          </div>
+          <div className="flex justify-end">
+            <Button
+              onClick={handleBrandSave}
+              isLoading={saving === "brand"}
+            >
+              Guardar Marca
+            </Button>
+          </div>
+        </div>
+      </Container>
 
       {/* DATOS BANCARIOS */}
       <Container className="p-0">

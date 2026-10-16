@@ -11,11 +11,13 @@ const paymentTitle = (providerId?: string) => {
   return providerId
 }
 
+// Mismo formato que el storefront: "$15.000", sin código de moneda ni decimales.
 const money = (minor: number, currency = "ars") =>
   new Intl.NumberFormat("es-AR", {
     style: "currency",
     currency: currency.toUpperCase(),
-    minimumFractionDigits: 2,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
   }).format((minor || 0) / 100)
 
 /**

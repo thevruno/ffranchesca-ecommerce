@@ -52,7 +52,7 @@ export default function ResetPasswordForm({
           ¡Listo!
         </Heading>
         <Text>Tu contraseña fue actualizada. Ya podés ingresar{email ? ` como ${email}` : ""}.</Text>
-        <LocalizedClientLink href="/account">
+        <LocalizedClientLink href="/cuenta">
           <Button size="large">Ir a mi cuenta</Button>
         </LocalizedClientLink>
       </div>
