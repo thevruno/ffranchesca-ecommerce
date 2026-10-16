@@ -1,4 +1,6 @@
 import { Metadata } from "next"
+
+import { getBrand } from "@lib/data/brand"
 import { notFound } from "next/navigation"
 import { listProducts } from "@lib/data/products"
 import { getRegion, listRegions } from "@lib/data/regions"
@@ -87,11 +89,15 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     notFound()
   }
 
+  const { store_name } = await getBrand().catch(() => ({
+    store_name: "FFRANCHESCA",
+  }))
+
   return {
-    title: `${product.title} | Medusa Store`,
+    title: `${product.title} | ${store_name}`,
     description: `${product.title}`,
     openGraph: {
-      title: `${product.title} | Medusa Store`,
+      title: `${product.title} | ${store_name}`,
       description: `${product.title}`,
       images: product.thumbnail ? [product.thumbnail] : [],
     },

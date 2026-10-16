@@ -69,7 +69,7 @@ const MobileSearch = () => {
   const goToResults = (value: string) => {
     const trimmed = value.trim()
     if (!trimmed) return
-    router.push(`/${countryCode}/store?q=${encodeURIComponent(trimmed)}`)
+    router.push(`/${countryCode}/tienda?q=${encodeURIComponent(trimmed)}`)
     close()
   }
 

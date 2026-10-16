@@ -68,7 +68,7 @@ const CartDropdown = ({
 
   // open cart dropdown when modifying the cart items, but only if we're not on the cart page
   useEffect(() => {
-    if (itemRef.current !== totalItems && !pathname.includes("/cart")) {
+    if (itemRef.current !== totalItems && !pathname.includes("/carrito")) {
       timedOpen()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -87,7 +87,7 @@ const CartDropdown = ({
         >
           <LocalizedClientLink
             className="relative flex items-center hover:text-ui-fg-base"
-            href="/cart"
+            href="/carrito"
             data-testid="nav-cart-link"
           >
             <ShoppingBag className="w-6 h-6" />
@@ -135,7 +135,7 @@ const CartDropdown = ({
                         data-testid="cart-item"
                       >
                         <LocalizedClientLink
-                          href={`/products/${item.product_handle}`}
+                          href={`/productos/${item.product_handle}`}
                           className="w-24"
                         >
                           <Thumbnail
@@ -150,7 +150,7 @@ const CartDropdown = ({
                               <div className="flex flex-col min-w-0 flex-1">
                                 <h3 className="text-base-regular overflow-hidden text-ellipsis whitespace-nowrap">
                                   <LocalizedClientLink
-                                    href={`/products/${item.product_handle}`}
+                                    href={`/productos/${item.product_handle}`}
                                     data-testid="product-link"
                                   >
                                     {item.title}
@@ -204,7 +204,7 @@ const CartDropdown = ({
                       })}
                     </span>
                   </div>
-                  <LocalizedClientLink href="/cart" passHref>
+                  <LocalizedClientLink href="/carrito" passHref>
                     <Button
                       className="w-full"
                       size="large"
@@ -223,7 +223,7 @@ const CartDropdown = ({
                   </div>
                   <span>Tu carrito está vacío.</span>
                   <div>
-                    <LocalizedClientLink href="/store">
+                    <LocalizedClientLink href="/tienda">
                       <>
                         <span className="sr-only">
                           Ir a todos los productos

@@ -68,7 +68,7 @@ const ProductsDropdown = ({
     >
       <LocalizedClientLink
         className="hover:text-ui-fg-base py-2"
-        href="/store"
+        href="/tienda"
         data-testid="nav-products-link"
         onClick={() => setOpen(false)}
       >
@@ -91,7 +91,7 @@ const ProductsDropdown = ({
                         "hover:text-ui-fg-base px-3 py-2 rounded-rounded hover:bg-ui-bg-base-hover text-ui-fg-subtle txt-small",
                         children && "txt-small-plus"
                       )}
-                      href={`/categories/${c.handle}`}
+                      href={`/categorias/${c.handle}`}
                       data-testid="nav-category-link"
                       onClick={() => setOpen(false)}
                     >
@@ -103,7 +103,7 @@ const ProductsDropdown = ({
                           <li key={child.id}>
                             <LocalizedClientLink
                               className="block hover:text-ui-fg-base px-3 py-1.5 rounded-rounded hover:bg-ui-bg-base-hover text-ui-fg-subtle txt-small"
-                              href={`/categories/${child.handle}`}
+                              href={`/categorias/${child.handle}`}
                               data-testid="nav-category-link"
                               onClick={() => setOpen(false)}
                             >

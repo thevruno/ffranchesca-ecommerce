@@ -125,11 +125,11 @@ export default async function ProductCarousel({
   const displaySubtitle = subtitle || ""
 
   // Determine view all link
-  let viewAllHref = "/store"
+  let viewAllHref = "/tienda"
   if (source === "collection") {
-    viewAllHref = `/collections/${configuration?.collection_handle || collectionId}`
+    viewAllHref = `/colecciones/${configuration?.collection_handle || collectionId}`
   } else if (source === "category") {
-    viewAllHref = `/categories/${configuration?.category_handle || categoryId}`
+    viewAllHref = `/categorias/${configuration?.category_handle || categoryId}`
   }
 
   return (

@@ -197,7 +197,7 @@ Step 3: Payment → RadioGroup selects MercadoPago → initiatePaymentSession()
     ↓
 Step 4: Review → PaymentButton → placeOrder()
     ↓
-Order confirmed → /ar/order/{id}/confirmed
+Order confirmed → /ar/pedido/{id}/confirmed
 ```
 
 ## Disponibilidad online ($0)
@@ -290,7 +290,8 @@ Todo lo específico de la tienda vive en env vars y seeds idempotentes:
 
 ## Tienda (datos del negocio)
 - Modelo CMS `StoreInfo` (id `default`, campo `pickup_address`). Seed: `pnpm run seed:store` (idempotente).
-- Admin (`/app` → Tienda, `src/admin/routes/store/page.tsx`): 3 secciones (Datos Bancarios+WhatsApp → `/admin/bank-accounts`, Punto de Retiro → `/admin/store-info`, Remitente de Emails → `/admin/email-settings`). La ruta vieja Emails se eliminó; Home quedó solo con hero+carruseles.
+- Admin (`/app` → Tienda, `src/admin/routes/store/page.tsx`): 4 secciones (Marca → `/admin/brand-settings`, Datos Bancarios+WhatsApp → `/admin/bank-accounts`, Punto de Retiro → `/admin/store-info`, Remitente de Emails → `/admin/email-settings`). La ruta vieja Emails se eliminó; Home quedó solo con hero+carruseles.
+- Marca: modelo CMS `BrandSetting` (id `default`, `store_name` + `logo_url` nullable + `logo_size` small|medium|large). Seed: `pnpm run seed:brand` (idempotente, corre también en `db:migrate`). Editor en Tienda → Marca: al elegir archivo corre `src/admin/lib/image-prep.ts` (cero deps, canvas local: detecta fondo plano → lo quita → recorta márgenes; si ya trae alfa lo salta; si es complejo avisa y guarda el original) + presets S/M/L + mock del header/footer a tamaño real. Storefront: `GET /store/brand-settings` → `lib/data/brand.ts:getBrand()` (fallback `FFRANCHESCA`/sin logo/medium, `revalidate: 60`) → `BrandLogo` (header h-8/h-10/h-14, footer +1 nivel, wordmark si no hay logo). Sin "Medusa Store" en el storefront (header, footer, copyrights, títulos, registro, review).
 - Storefront: `GET /store/store-info` (público, `{pickup_address}`) → punto de retiro en confirmación (`post-order-actions`, con fallback hardcodeado). El nombre de la opción de envío "Retiro en taller" sigue saliendo del seed (`seed-delivery-options.ts`).
 - Nombres propios: canal `Tienda Online`, perfil de envío `Envíos Ffranchesca` (renombrados via `rename-store-basics.ts`). Los seeds los buscan tolerante (nuevo → viejo → primero), no hardcodear otros nombres.
 
@@ -317,6 +318,7 @@ Todo lo específico de la tienda vive en env vars y seeds idempotentes:
 
 ## Home (hero + carruseles)
 - Modelo CMS `HomeSection` (`type`: `hero` | `product_carousel`; `configuration` JSON libre). Admin (`/app` → Home): hero + **N carruseles** (lista con orden ↑↓, activo, eliminar) + datos bancarios.
+- Destino del botón del hero (`cta_link`): select de destino (todos / últimos / colección / categoría / personalizado) + select de colección/categoría o input libre. Se guarda como path string (`/store`, `/store?sortBy=created_at`, `/collections|/categories/[handle]`); valores viejos se parsean al abrir. Sin cambios en backend/storefront.
 - Fuentes de carrusel (`configuration.source`): `latest` | `collection` (select de colecciones, guarda id+handle) | `category` (select de categorías) | `featured` (`product_ids` en orden de selección). Selects leen APIs built-in del admin (`/admin/collections`, `/admin/product-categories`, `/admin/products`).
 - Storefront: `home-sections.tsx` renderiza por `rank`; `product-carousel` resuelve cada fuente (`category_id`, `id[]` preservando orden) y `Ver todos` apunta a `/collections|/categories/[handle]` o `/store`. Retrocompatible con configs viejas (`collection_id` como handle).
 

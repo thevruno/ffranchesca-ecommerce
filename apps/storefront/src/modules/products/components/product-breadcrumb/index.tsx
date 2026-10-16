@@ -24,7 +24,7 @@ const ProductBreadcrumb = ({
       <ol className="flex items-center gap-x-1.5 txt-small text-ui-fg-subtle">
         <li>
           <LocalizedClientLink
-            href="/store"
+            href="/tienda"
             className="text-ui-fg-muted hover:text-ui-fg-subtle transition-colors"
           >
             Productos
@@ -35,7 +35,7 @@ const ProductBreadcrumb = ({
             <li aria-hidden="true">/</li>
             <li>
               <LocalizedClientLink
-                href={`/categories/${category.handle}`}
+                href={`/categorias/${category.handle}`}
                 className="text-ui-fg-muted hover:text-ui-fg-subtle transition-colors"
               >
                 {category.name}
@@ -48,7 +48,7 @@ const ProductBreadcrumb = ({
             <li aria-hidden="true">/</li>
             <li>
               <LocalizedClientLink
-                href={`/collections/${collection.handle}`}
+                href={`/colecciones/${collection.handle}`}
                 className="text-ui-fg-muted hover:text-ui-fg-subtle transition-colors"
               >
                 {collection.title}

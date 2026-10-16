@@ -1,11 +1,12 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { PhotoSolid, ShoppingBag } from "@medusajs/icons"
+import { PhotoSolid, ShoppingBag, Trash } from "@medusajs/icons"
 import {
   Button,
   Container,
   Heading,
   Input,
   Label,
+  Select,
   Switch,
   Text,
   toast,
@@ -59,6 +60,56 @@ const HomePage = () => {
   const [newImageUrl, setNewImageUrl] = useState("")
   const [uploading, setUploading] = useState(false)
 
+  // Destino del botón del hero (selects en vez de URL a mano).
+  // El valor guardado sigue siendo un path string: sin cambios en backend/storefront.
+  type CtaMode = "all" | "latest" | "collection" | "category" | "custom"
+  const [ctaMode, setCtaMode] = useState<CtaMode>("all")
+  const [ctaHandle, setCtaHandle] = useState("")
+  const [ctaCustom, setCtaCustom] = useState("")
+
+  const parseCtaLink = (link: string): void => {
+    const collection = link.match(/^\/collections\/([\w-]+)\/?$/)
+    if (collection) {
+      setCtaMode("collection")
+      setCtaHandle(collection[1])
+      return
+    }
+    const category = link.match(/^\/categories\/([\w-]+)\/?$/)
+    if (category) {
+      setCtaMode("category")
+      setCtaHandle(category[1])
+      return
+    }
+    if (link.startsWith("/store?sortBy=created_at")) {
+      setCtaMode("latest")
+      return
+    }
+    if (link === "/store" || link === "" || link === "/") {
+      setCtaMode("all")
+      return
+    }
+    setCtaMode("custom")
+    setCtaCustom(link)
+  }
+
+  const applyCtaLink = (mode: CtaMode, handle: string, custom: string) => {
+    const link =
+      mode === "all"
+        ? "/store"
+        : mode === "latest"
+        ? "/store?sortBy=created_at"
+        : mode === "collection"
+        ? handle
+          ? `/collections/${handle}`
+          : ""
+        : mode === "category"
+        ? handle
+          ? `/categories/${handle}`
+          : ""
+        : custom.trim()
+    setHeroData((p) => ({ ...p, cta_link: link }))
+  }
+
   const fetchSections = async () => {
     try {
       const res = await fetch("/admin/home-sections", { credentials: "include" })
@@ -102,6 +153,7 @@ const HomePage = () => {
         cta_link: hero.cta_link || "",
         is_active: hero.is_active,
       })
+      parseCtaLink(hero.cta_link || "/store")
     }
   }, [hero])
 
@@ -279,6 +331,17 @@ const HomePage = () => {
     setHeroData((prev) => ({ ...prev, images: prev.images.filter((_, i) => i !== idx) }))
   }
 
+  // Orden del carrusel: 1 = primera slide. Se persiste con Guardar Hero.
+  const moveImage = (idx: number, dir: -1 | 1) => {
+    setHeroData((prev) => {
+      const next = [...prev.images]
+      const j = idx + dir
+      if (j < 0 || j >= next.length) return prev
+      ;[next[idx], next[j]] = [next[j], next[idx]]
+      return { ...prev, images: next }
+    })
+  }
+
   if (loading) {
     return (
       <Container className="p-0">
@@ -343,32 +406,122 @@ const HomePage = () => {
               />
             </div>
             <div>
-              <Label>Link Botón</Label>
-              <Input
-                placeholder="/store?sortBy=created_at o /collections/novedades"
-                value={heroData.cta_link}
-                onChange={(e) => setHeroData((p) => ({ ...p, cta_link: e.target.value }))}
-              />
+              <Label>Destino Botón</Label>
+              <Select
+                value={ctaMode}
+                onValueChange={(v) => {
+                  const mode = v as typeof ctaMode
+                  setCtaMode(mode)
+                  // Al cambiar de destino, elegir algo válido de una vez.
+                  const handle =
+                    mode === "collection"
+                      ? collections.some((c) => c.handle === ctaHandle)
+                        ? ctaHandle
+                        : collections[0]?.handle || ""
+                      : mode === "category"
+                      ? categories.some((c) => c.handle === ctaHandle)
+                        ? ctaHandle
+                        : categories[0]?.handle || ""
+                      : ctaHandle
+                  setCtaHandle(handle)
+                  applyCtaLink(mode, handle, ctaCustom)
+                }}
+              >
+                <Select.Trigger>
+                  <Select.Value placeholder="Elegí el destino" />
+                </Select.Trigger>
+                <Select.Content>
+                  <Select.Item value="all">Todos los productos</Select.Item>
+                  <Select.Item value="latest">Últimos lanzamientos</Select.Item>
+                  <Select.Item value="collection">Una colección…</Select.Item>
+                  <Select.Item value="category">Una categoría…</Select.Item>
+                  <Select.Item value="custom">Link personalizado…</Select.Item>
+                </Select.Content>
+              </Select>
+              {(ctaMode === "collection" || ctaMode === "category") && (
+                <div className="mt-2">
+                  <Select
+                    value={ctaHandle}
+                    onValueChange={(v) => {
+                      setCtaHandle(v)
+                      applyCtaLink(ctaMode, v, ctaCustom)
+                    }}
+                  >
+                    <Select.Trigger>
+                      <Select.Value
+                        placeholder={
+                          ctaMode === "collection"
+                            ? "Elegí una colección"
+                            : "Elegí una categoría"
+                        }
+                      />
+                    </Select.Trigger>
+                    <Select.Content>
+                      {(ctaMode === "collection" ? collections : categories).map(
+                        (c) => (
+                          <Select.Item key={c.id} value={c.handle}>
+                            {c.title}
+                          </Select.Item>
+                        )
+                      )}
+                    </Select.Content>
+                  </Select>
+                </div>
+              )}
+              {ctaMode === "custom" && (
+                <div className="mt-2">
+                  <Input
+                    placeholder="/ofertas o https://…"
+                    value={ctaCustom}
+                    onChange={(e) => {
+                      setCtaCustom(e.target.value)
+                      applyCtaLink(ctaMode, ctaHandle, e.target.value)
+                    }}
+                  />
+                </div>
+              )}
               <Text className="text-xsmall text-ui-fg-subtle mt-1">
-                Usá /store para ver todos, /store?sortBy=created_at para últimos
+                Va a: {heroData.cta_link || "/store (por defecto)"}
               </Text>
             </div>
           </div>
 
           <div>
-            <Label>Imágenes — si cargás más de 1, el hero se vuelve carrusel automático</Label>
-            <div className="mt-2 grid grid-cols-2 small:grid-cols-4 gap-3">
+            <Label>Imágenes — El orden es el del carrusel: 1 = primera.</Label>
+            <div className="mt-2 grid grid-cols-3 small:grid-cols-6 gap-2">
               {heroData.images.map((url, idx) => (
-                <div key={idx} className="relative aspect-[4/5] rounded-large overflow-hidden border bg-ui-bg-subtle group">
-                  <img src={url} alt="" className="w-full h-full object-cover" />
+                <div key={`${url}-${idx}`} className="relative aspect-[4/5] rounded-md overflow-hidden border bg-ui-bg-subtle group">
+                  <img src={url} alt={`Slide ${idx + 1}`} className="w-full h-full object-cover" />
                   <button
                     onClick={() => removeImage(idx)}
-                    className="absolute top-1 right-1 bg-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition text-small"
+                    aria-label={`Quitar imagen ${idx + 1}`}
+                    title="Quitar"
+                    className="absolute top-1 right-1 h-6 w-6 rounded-full bg-red-500 hover:bg-red-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition"
                   >
-                    ✕
+                    <Trash className="h-3 w-3" />
                   </button>
                   <div className="absolute bottom-1 left-1 bg-black/60 text-white text-xsmall px-2 py-0.5 rounded">
                     {idx + 1}
+                  </div>
+                  <div className="absolute bottom-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                    <button
+                      onClick={() => moveImage(idx, -1)}
+                      disabled={idx === 0}
+                      aria-label="Mover antes"
+                      title="Mover antes"
+                      className="h-6 w-6 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center disabled:opacity-30 text-small leading-none"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      onClick={() => moveImage(idx, 1)}
+                      disabled={idx === heroData.images.length - 1}
+                      aria-label="Mover después"
+                      title="Mover después"
+                      className="h-6 w-6 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center disabled:opacity-30 text-small leading-none"
+                    >
+                      ›
+                    </button>
                   </div>
                 </div>
               ))}

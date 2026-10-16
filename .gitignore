@@ -33,7 +33,8 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Misc
+# Misc (tmp/ = trabajo local con imágenes, nunca commitear)
+tmp/
 *.pem
 npm-debug.log*
 yarn-debug.log*

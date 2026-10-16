@@ -1,12 +1,18 @@
 import { Metadata } from "next"
 
+import { getBrand } from "@lib/data/brand"
 import { getHomeSections } from "@lib/data/home"
 import { getRegion } from "@lib/data/regions"
 import HomeSections from "@modules/home/templates/home-sections"
 
-export const metadata: Metadata = {
-  title: "Medusa Store - Tienda Online",
-  description: "Tienda online rápida y moderna con Next.js y Medusa.",
+export async function generateMetadata(): Promise<Metadata> {
+  const { store_name } = await getBrand().catch(() => ({
+    store_name: "FFRANCHESCA",
+  }))
+  return {
+    title: `${store_name} - Tienda Online`,
+    description: `${store_name}: lencería que se adapta a vos.`,
+  }
 }
 
 export default async function Home(props: {
@@ -44,7 +50,7 @@ export default async function Home(props: {
                 images: null,
                 image_url: null,
                 cta_text: "Ver todos los productos",
-                cta_link: "/store",
+                cta_link: "/tienda",
                 is_active: true,
                 rank: 0,
               } as any,

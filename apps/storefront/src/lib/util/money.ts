@@ -8,12 +8,14 @@ type ConvertToLocaleParams = {
   locale?: string
 }
 
+// Tienda exclusivamente argentina: formato es-AR sin decimales ("$15.000").
+// Nadie muestra el código de moneda ("ARS") en el storefront.
 export const convertToLocale = ({
   amount,
   currency_code,
-  minimumFractionDigits,
-  maximumFractionDigits,
-  locale = "en-US",
+  minimumFractionDigits = 0,
+  maximumFractionDigits = 0,
+  locale = "es-AR",
 }: ConvertToLocaleParams) => {
   return currency_code && !isEmpty(currency_code)
     ? new Intl.NumberFormat(locale, {

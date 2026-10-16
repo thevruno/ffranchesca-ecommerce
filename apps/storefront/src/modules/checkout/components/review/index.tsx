@@ -49,7 +49,7 @@ const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
                 Al hacer clic en Realizar pedido, confirmás que leíste, entendés y
                 aceptás nuestros Términos de Uso, Términos de Venta y Política
                 de Devoluciones y reconocés que leíste la Política de Privacidad
-                de Medusa Store.
+                de FFRANCHESCA.
               </Text>
             </div>
           </div>

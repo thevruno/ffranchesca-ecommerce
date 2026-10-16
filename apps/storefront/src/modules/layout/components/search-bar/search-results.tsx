@@ -31,7 +31,7 @@ const SearchResults = ({
             {results.map((r) => (
               <li key={r.id}>
                 <LocalizedClientLink
-                  href={`/products/${r.handle}`}
+                  href={`/productos/${r.handle}`}
                   onClick={onNavigate}
                   data-testid="search-result-link"
                   className="flex items-center gap-3 px-2 py-2 rounded-rounded hover:bg-ui-bg-base-hover"

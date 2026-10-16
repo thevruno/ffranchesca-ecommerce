@@ -3,6 +3,8 @@ import { Button, clx } from "@modules/common/components/ui"
 import React, { Fragment, useMemo } from "react"
 
 import { getProductPrice } from "@lib/util/get-product-price"
+import { convertToLocale } from "@lib/util/money"
+import AddToCartLabel from "@modules/products/components/product-actions/add-to-cart-label"
 import { HttpTypes } from "@medusajs/types"
 
 type MobileActionsProps = {
@@ -39,6 +41,15 @@ const MobileActions: React.FC<MobileActionsProps> = ({
 
     return variantPrice || cheapestPrice || null
   }, [price])
+
+  // total a pagar por la cantidad elegida (solo se muestra si cantidad > 1)
+  const cartTotal =
+    quantity > 1 && selectedPrice
+      ? convertToLocale({
+          amount: selectedPrice.calculated_price_number * quantity,
+          currency_code: selectedPrice.currency_code,
+        })
+      : null
 
   return (
     <div
@@ -94,13 +105,15 @@ const MobileActions: React.FC<MobileActionsProps> = ({
             fillLoading
             data-testid="mobile-cart-button"
           >
-            {!variant
-              ? "Seleccioná una variante"
-              : !inStock
-              ? "Sin stock"
-              : justAdded
-              ? "¡Agregado!"
-              : `Agregar al carrito${quantity > 1 ? ` (${quantity})` : ""}`}
+            {!variant ? (
+              "Seleccioná una variante"
+            ) : !inStock ? (
+              "Sin stock"
+            ) : justAdded ? (
+              "¡Agregado!"
+            ) : (
+              <AddToCartLabel quantity={quantity} total={cartTotal} />
+            )}
           </Button>
         </div>
       </Transition>

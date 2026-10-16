@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 
+import { getBrand } from "@lib/data/brand"
 import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
 import { listRegions } from "@lib/data/regions"
@@ -30,19 +31,27 @@ const ShoppingBagFallback = () => (
     />
   </svg>
 )
+import BrandLogo from "@modules/layout/components/brand-logo"
 import ProductsDropdown from "@modules/layout/components/products-dropdown"
 import SearchBar from "@modules/layout/components/search-bar"
 import SideMenu from "@modules/layout/components/side-menu"
 
 export default async function Nav() {
-  const [regions, locales, currentLocale, productCategories, announcements] =
-    await Promise.all([
-      listRegions().then((regions: StoreRegion[]) => regions),
-      listLocales(),
-      getLocale(),
-      listCategories().catch(() => []),
-      listSiteMessages("announcement").catch(() => []),
-    ])
+  const [
+    regions,
+    locales,
+    currentLocale,
+    productCategories,
+    announcements,
+    brand,
+  ] = await Promise.all([
+    listRegions().then((regions: StoreRegion[]) => regions),
+    listLocales(),
+    getLocale(),
+    listCategories().catch(() => []),
+    listSiteMessages("announcement").catch(() => []),
+    getBrand().catch(() => ({ store_name: "FFRANCHESCA", logo_url: null })),
+  ])
 
   return (
     <>
@@ -58,6 +67,7 @@ export default async function Nav() {
                 locales={locales}
                 currentLocale={currentLocale}
                 productCategories={productCategories}
+                storeName={brand.store_name}
               />
             </div>
           </div>
@@ -68,7 +78,7 @@ export default async function Nav() {
               className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
               data-testid="nav-store-link"
             >
-              Medusa Store
+              <BrandLogo priority />
             </LocalizedClientLink>
           </div>
 
@@ -76,7 +86,7 @@ export default async function Nav() {
             <div className="hidden small:flex items-center gap-x-6 h-full">
               <LocalizedClientLink
                 className="hover:text-ui-fg-base"
-                href="/account"
+                href="/cuenta"
                 data-testid="nav-account-link"
               >
                 Cuenta
@@ -86,7 +96,7 @@ export default async function Nav() {
               fallback={
                 <LocalizedClientLink
                   className="hover:text-ui-fg-base flex items-center"
-                  href="/cart"
+                  href="/carrito"
                   data-testid="nav-cart-link"
                   aria-label="Carrito, 0 productos"
                 >

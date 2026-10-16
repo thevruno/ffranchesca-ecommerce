@@ -78,6 +78,14 @@ vive acá y en los releases.
 - **Porqué:** tienda mono-región: el fetch de regiones es decorativo. El 504 desaparece aunque el back duerma; el keep-warm reduce los fríos.
 - **Reversible:** sí (revert de `middleware.ts` + borrar el workflow).
 - **Límite honesto:** si el back se reinicia solo bajo tráfico, es OOM de 512MB y no tiene arreglo $0 → señal para pasar a Starter.
+- **2026-10-16 (enmienda):** exit 28 (timeout 180s, 0 bytes) 2-3×/día por cold starts >3 min + delays del scheduler de Actions. Endurecido: cron */5, runner fijo `ubuntu-24.04`, loop 5×120s+60s espera (ventana ~12 min), `timeout-minutes: 15`. Sin `continue-on-error`: un ping fallido deja el back dormido, el verde falso es peor que el mail. El mail queda solo para caída real (5 fallos seguidos).
+
+## 2026-10-15 — Slugs del storefront en español (se conserva /ar y checkout)
+- **Contexto:** rutas en inglés (`products`, `cart`, `account`...) en tienda solo-Argentina.
+- **Opciones:** traducir slugs / traducir + eliminar `/ar` (refactor profundo de `countryCode` en capa de datos, riesgo en checkout/pagos).
+- **Elegida:** traducir 9 slugs + 3 subrutas de cuenta (`productos`, `categorias`, `colecciones`, `tienda`, `carrito`, `cuenta`+`perfil`/`direcciones`/`pedidos`, `pedido`, `cambiar-clave`, `verificar-cuenta`); se conservan `/ar`, `checkout` y `mp/*` (técnicas). Sin tilde en URLs.
+- **Porqué:** slugs = convención de carpetas + ~44 strings + 2 puntos del backend (email reset, migración de `cta_link` guardados via `migrate:spanish-routes`). Middleware intacto (solo mira el 1er segmento). Verificado: nuevas 200, viejas 404, checkout con carrito real 200.
+- **Reversible:** sí (git mv inverso + revert de strings; costo bajo porque el cambio es mecánico).
 
 ## 2026-10-13 — Clon-por-tienda + sin staging en free
 - **Contexto:** vender la tienda a otros + probar cambios grandes sin romper prod, cuidando el $0.

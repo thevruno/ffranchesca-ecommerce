@@ -36,7 +36,7 @@ export default async function ProductPreview({
   ].filter((url, i, arr): url is string => !!url && arr.indexOf(url) === i)
 
   return (
-    <LocalizedClientLink href={`/products/${product.handle}`} className="group">
+    <LocalizedClientLink href={`/productos/${product.handle}`} className="group">
       <div data-testid="product-wrapper" className="relative">
         {!inStock && (
           <span

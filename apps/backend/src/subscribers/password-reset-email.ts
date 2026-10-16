@@ -22,7 +22,7 @@ export default async function passwordResetHandler({
     (process.env.BACKEND_URL || "http://localhost:9000").replace(/\/$/, "")
   const resetUrl =
     actorType === "customer"
-      ? `${storefront}/ar/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`
+      ? `${storefront}/ar/cambiar-clave?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`
       : `${backend}/app/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`
 
   await sendEmail(container, {

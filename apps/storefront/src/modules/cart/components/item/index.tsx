@@ -66,7 +66,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       <Table.Row className="w-full" data-testid="product-row">
         <Table.Cell className="!pl-0 p-4 w-24">
           <LocalizedClientLink
-            href={`/products/${item.product_handle}`}
+            href={`/productos/${item.product_handle}`}
             className="flex w-16"
           >
             <Thumbnail
@@ -118,7 +118,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       data-testid="product-row"
     >
       <LocalizedClientLink
-        href={`/products/${item.product_handle}`}
+        href={`/productos/${item.product_handle}`}
         className="flex w-20 small:w-24 shrink-0"
       >
         <Thumbnail
